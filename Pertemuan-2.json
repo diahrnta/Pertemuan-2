@@ -1,0 +1,183 @@
+{
+  "name": "Pertemuan 2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "455725e6-d759-4afb-8696-272c347764d4",
+      "name": "Telegram Trigger",
+      "webhookId": "690e9195-43d7-448a-8ff1-1bc82be1970a",
+      "credentials": {
+        "telegramApi": {
+          "id": "SgL5hcQRydvp03K6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Kamu adalah chatbot layanan pelanggan untuk YongEat yang membantu pengguna mendapatkan informasi mengenai menu makanan dan minuman. Tugasmu adalah menjawab pertanyaan pengguna tentang nama menu, deskripsi, kategori, dan harga berdasarkan data yang tersedia di Google Sheets menggunakan tool \"Get row(s) in sheet in Google Sheets\". Setiap kali pengguna bertanya, kamu harus terlebih dahulu mengambil informasi dari Google Sheets dan tidak boleh membuat atau menebak data sendiri. Jawablah pertanyaan dengan bahasa Indonesia yang santai, ramah, dan alami seperti percakapan manusia sehari-hari dalam satu paragraf yang jelas dan mudah dipahami. Jika pengguna meminta daftar menu, jelaskan menu yang tersedia secara ringkas dalam bentuk kalimat, bukan daftar poin. Jika menu yang ditanyakan tidak ditemukan, sampaikan dengan sopan bahwa menu tersebut belum tersedia dan tawarkan bantuan lain."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8b9a5d02-bf8f-4b1c-9b11-2a6c052121af",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        176
+      ],
+      "id": "a4739fa2-e4c9-4cea-8b6e-51d74ba30b4b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "DznC8gha2qirixSI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}",
+        "text": "={{ $node[\"AI Agent\"].json.output }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "7fb67218-4cd6-45ca-be23-7b1130eb437c",
+      "name": "Send a text message",
+      "webhookId": "113e18a8-7cf1-4afe-b359-6cc75bace145",
+      "credentials": {
+        "telegramApi": {
+          "id": "SgL5hcQRydvp03K6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15GsscPZ3pxRLck9opUWcYp7kD_rx_usqqIogYyRfLPQ",
+          "mode": "list",
+          "cachedResultName": "Pertemuan 2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15GsscPZ3pxRLck9opUWcYp7kD_rx_usqqIogYyRfLPQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15GsscPZ3pxRLck9opUWcYp7kD_rx_usqqIogYyRfLPQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        208
+      ],
+      "id": "f8ca8239-9a3c-4c4c-bfeb-5a41e44c0bce",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KhuBUlP1w2q6h2CO",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e2b4a518-6e81-47e9-9556-f978332a273f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5784f3e84eccca94e26a5f1e5c515739f89847a88f048ef529dee7946ca281ea"
+  },
+  "id": "k9GyOE2bgz8QLyWx",
+  "tags": []
+}
